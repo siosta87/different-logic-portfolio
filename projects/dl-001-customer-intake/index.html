@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>DL-001 Customer Intake Automation | Different Logic</title>
+  <style>@font-face{font-family:Inter;src:url(../../assets/Inter.woff2) format('woff2');font-weight:400 800;font-display:swap}:root {
+  color-scheme: light;
+  font: 16px/1.55 Inter, "Segoe UI", sans-serif;
+  color: #182a2b;
+  background: #faf9f7;
+  --ink: #182a2b;
+  --muted: #4e6262;
+  --line: #dce5df;
+  --teal: #115b53;
+  --mint: #e5f6ed;
+  --pink: #f8e4eb;
+  --yellow: #fff3d1;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 6rem; }
+body { margin: 0; }
+a { color: var(--teal); text-underline-offset: .2em; }
+button { font: inherit; }
+button:not(:disabled) { cursor: pointer; }
+:focus-visible { outline: 3px solid #125d87; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1180px, 100% - 3rem); margin-inline: auto; }
+.skip { background: white; padding: .7rem 1rem; position: fixed; z-index: 10; top: .5rem; left: .5rem; transform: translateY(-150%); }
+.skip:focus { transform: none; }
+.top { border-bottom: 1px solid var(--line); background: #faf9f7; position: sticky; top: 0; z-index: 5; }
+.top-inner { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding-block: .9rem; }
+.brand { color: var(--ink); text-decoration: none; font-weight: 800; letter-spacing: -.04em; font-size: 1.35rem; white-space: nowrap; }
+.brand span { margin-left: .1em; color: var(--teal); }
+nav, .controls { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; }
+nav a { font-size: .9rem; font-weight: 650; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { font-size: clamp(2rem, 4.7vw, 4rem); letter-spacing: -.055em; line-height: 1.06; margin-bottom: .65rem; overflow-wrap: anywhere; }
+h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.045em; line-height: 1.12; margin-bottom: .7rem; }
+h3 { line-height: 1.25; margin-bottom: .55rem; }
+.hero {
+  margin-block: 1.4rem 1rem; padding: clamp(1.1rem, 3vw, 2.15rem); border: 1px solid #ebd8df;
+  border-radius: 26px; background: linear-gradient(120deg,#fae4ed 5%,#fcf1ed 62%,#e9f5ea 100%); }
+.category { color: var(--teal); text-transform: uppercase; letter-spacing: .12em; font-weight: 800; font-size: .76rem; margin-bottom: .65rem; }
+.lead { max-width: 66ch; color: #344b4b; font-size: 1.05rem; margin-bottom: 0; }
+footer { color: var(--muted); font-size: .86rem; }
+.results { display: grid; gap: 1rem; }
+.results article { border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem; }
+.results ul { margin-bottom: 0; }
+ul { padding-inline-start: 1.25rem; }
+li + li { margin-top: .32rem; }
+.block { background: white; border: 1px solid var(--line); border-radius: 22px; margin-bottom: 1.3rem; padding: clamp(1.15rem, 3.5vw, 2.5rem); }
+.section-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.intro { max-width: 74ch; color: var(--muted); }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; text-decoration: none; min-height: 44px; padding: .52rem .9rem; border-radius: 9px; border: 1px solid transparent; font-weight: 700; font-size: .89rem; text-align: center; }
+.primary { color: white; background: #12564e; }
+.primary:hover { background: #0a463f; }
+.quiet { color: #224743; background: white; border-color: #b7cfc4; }
+.quiet:hover, .quiet[aria-pressed="true"] { background: var(--mint); border-color: #377d6d; }
+.button:disabled { opacity: .58; cursor: default; }
+.lane { padding: 1rem; margin: .8rem 0; background: #eff9f3; border: 1px solid #cfe6d9; border-radius: 14px; }
+.lane.manual { background: #fff3f7; border: 1px dashed #a67889; }
+.lane.other { background: #fff8e6; border-color: #eddfb2; }
+.lane h3 { margin: 0 0 .2rem; }
+.lane p { font-size: .87rem; color: var(--muted); margin-bottom: .75rem; }
+.diagram { overflow-x: auto; padding: .5rem; }
+.track { position: relative; display: flex; width: max-content; min-width: 100%; gap: clamp(3.6rem, 6vw, 6rem); justify-content: center; padding: .65rem 0 1.25rem; }
+.links { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.column { z-index: 1; display: grid; gap: .7rem; align-content: center; width: 10.25rem; flex: none; }
+.node { border: 1px solid #abc5b9; background: white; color: var(--ink); border-radius: 12px; text-align: left; padding: .55rem; display: flex; align-items: center; gap: .45rem; width: 100%; min-height: 64px; }
+.node:hover, .node[aria-pressed="true"] { background: #eefaf4; border-color: #1d6e5f; box-shadow: 0 0 0 1px #1d6e5f; }
+.node strong, .node small { display: block; overflow-wrap: anywhere; }
+.node strong { line-height: 1.25; font-size: .84rem; }
+.node small { color: var(--muted); font-size: .69rem; margin-top: .25rem; }
+.node .mobile-edge { display: none; }
+.icon { display: grid; place-items: center; flex: 0 0 1.85rem; height: 1.85rem; background: var(--pink); color: #683a51; border-radius: 7px; font-weight: 800; }
+.icon.googleSheets { background: #d9f0df; color: #145a35; }
+.icon.if, .icon.switch { background: var(--yellow); color: #71500f; }
+.node-panel { margin-top: 1rem; border: 1px solid #cfe6d9; border-radius: 14px; padding: 1.15rem; background: #f6fbf8; }
+.node-panel h3 { font-size: 1.25rem; }
+.node-panel .sub { color: var(--muted); font-size: .87rem; margin-bottom: .35rem; }
+.data-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .9rem; }
+.data-grid h4 { margin: 0 0 .25rem; }
+.data-grid ul { margin-block: .2rem; }
+pre { background: #e9f3ed; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; padding: .65rem; }
+details { border-top: 1px solid var(--line); padding-block: .7rem; }
+details p, details ul { margin: .5rem 0 0; }
+summary { font-weight: 700; color: #224743; cursor: pointer; min-height: 30px; }
+.technical { margin-top: 1rem; }
+.technical h3 { margin: 1rem 0 .3rem; }
+.walkthrough { background: #fff9fc; border-color: #eadbe2; }
+.walk-step { background: white; padding: 1rem; margin: .85rem 0; border: 1px solid #eedde5; border-radius: 12px; }
+.walk-step p:last-child { margin-bottom: 0; }
+.walk-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
+.results { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.verified { background: var(--mint); }
+.pending { background: var(--yellow); }
+.trouble-title { margin: 1.2rem 0 .6rem; }
+.download-block { padding: 1.45rem; background: #e0f3ea; border: 1px solid #cce7d9; border-radius: 18px; }
+.download-block p { max-width: 72ch; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7rem; padding: 1.4rem 0; }
+dialog { width: min(980px, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); overflow: auto; border: 1px solid var(--line); border-radius: 18px; padding: 1rem; color: var(--ink); }
+dialog::backdrop { background: #142828bf; }
+dialog img { display: block; width: 100%; height: auto; border-radius: 10px; margin: .8rem 0; }
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 1.5rem); }
+  .top { position: static; }
+  html { scroll-padding-top: .9rem; }
+  .top-inner { align-items: start; flex-direction: column; gap: .4rem; }
+  .results { grid-template-columns: minmax(0,1fr); }
+  .hero { margin-top: .8rem; }
+  .track { width: 100%; display: grid; gap: .55rem; }
+  .column { width: 100%; }
+  .links { display: none; }
+  .node .mobile-edge { display: block; }
+}
+@media (max-width: 410px) { .data-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner"><a class="brand" href="../../index.html">Different<span>Logic</span></a>
+      <nav aria-label="Case study"><a href="../../index.html#projects">All projects</a><a href="#workflow">Workflow</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#downloads">Downloads</a></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <p class="category">DL-001 · Customer Intake V2</p>
+      <h1 id="title">Customer Intake Automation</h1>
+      <p class="lead">Customer Intake V2 qualifies new inquiries by budget, logs each submission in Google Sheets, and sends a Gmail reply for the outcome.</p>
+    </section>
+    <section id="workflow" class="block" aria-labelledby="workflow-title">
+      <div class="section-heading"><div><p class="category">Explore</p><h2 id="workflow-title">Workflow diagram</h2></div><button type="button" class="button quiet" id="open-canvas">View published workflow diagram</button></div>
+      <p class="intro">An n8n form captures the inquiry. A numeric IF condition routes budgets of 500 or more to Leads and lower budgets to Unqualified Leads. Each Sheets append is followed by a Gmail reply that reads the recipient directly from the intake form. The manual trigger and Edit Fields sit on a separate practice path.</p>
+      <p class="intro">Select a step to see what it does and where the data goes.</p>
+      <div id="graph"></div>
+      <article id="node-panel" class="node-panel" aria-label="Selected node details" aria-live="polite"></article>
+    </section>
+    <section id="walkthrough" class="block walkthrough" aria-labelledby="walk-title">
+      <p class="category">Follow the data</p><h2 id="walk-title">Interactive walkthrough</h2>
+      <p class="intro">Choose a starting step, then follow an output. This walkthrough uses the saved workflow structure. It runs offline.</p>
+      <div id="walk-starts" class="controls" role="group" aria-label="Choose a starting step"></div>
+      <div id="walk-step" class="walk-step" aria-live="polite"></div>
+      <div id="walk-outputs" class="controls" role="group" aria-label="Choose an output"></div>
+      <div class="walk-actions"><button id="walk-back" type="button" class="button quiet">Previous step</button>
+        <button id="walk-reset" type="button" class="button quiet">Restart walkthrough</button></div>
+    </section>
+    <section id="results" class="block" aria-labelledby="results-title">
+      <h2 id="results-title">Results</h2>
+      <div class="results"><article class="verified"><h3>Checks that passed</h3><ul><li>The stored published V2 contains eight nodes and six connections.</li><li>Two saved webhook runs for the published revision reached the expected Sheets and Gmail nodes, one per branch.</li><li>Both destination tabs and their headers were checked in Google Sheets.</li></ul></article>
+        <article class="pending"><h3>Still needs testing</h3><ul><li>Confirm Gmail replies arrived in the recipients’ inboxes.</li><li>Test the exact budget boundary and service failure handling in a test copy.</li></ul></article></div>
+      <h3 class="trouble-title">Business value</h3><p>The workflow moves each inquiry into the right follow-up queue and replies without a manual step. The owner can spend more time on leads that meet the budget and still give other inquiries a response.</p>
+      <h3 class="trouble-title">Troubleshooting</h3>
+      <details><summary>The IF node rejected a numeric-looking budget</summary><p>Earlier runs failed because a budget arrived as text under strict numeric validation. V2 uses a number field on the intake form. If the issue returns, check the value type entering IF and confirm that the comparison is numeric.</p></details>
+      <details><summary>Keep the email address available after the Sheets append</summary><p>V2 reads the Gmail recipient directly from the original form. If a reply fails, inspect the Gmail recipient expression and check the form output for that execution. Inspect the Sheets row before retrying so a second append does not create a duplicate.</p></details>
+      <details><summary>Map the budget to the exact sheet header</summary><p>The qualified mapping in the published configuration contains a trailing space in the budget column key. If a budget or status is missing, refresh the Sheets node’s column list and compare each mapped key with the actual header before testing a copy.</p></details>
+    </section>
+    <section class="block" aria-labelledby="sheet-evidence"><h2 id="sheet-evidence">Spreadsheet outputs</h2><p>Redacted previews from the two destination tabs. Populated row values are hidden.</p><div class="results"><figure><a href="qualified-leads.png" target="_blank" rel="noopener"><img style="display:block;width:100%;height:auto" src="qualified-leads.png" alt="Qualified leads tab preview. All populated values are hidden."></a><figcaption>Qualified leads · Google Sheets tab “Leads”</figcaption></figure><figure><a href="unqualified-leads.png" target="_blank" rel="noopener"><img style="display:block;width:100%;height:auto" src="unqualified-leads.png" alt="Unqualified leads tab preview. All populated values are hidden."></a><figcaption>Unqualified leads · Google Sheets tab “Unqualified Leads”</figcaption></figure></div></section>
+    <section id="downloads" class="download-block" aria-labelledby="download-title">
+      <div><h2 id="download-title">Project downloads</h2><p>Use the inactive, sanitized JSON as a reconstruction starting point. The documentation includes the node-by-node architecture and test status.</p></div>
+      <div class="controls"><a class="button primary" download href="workflow.json">Download workflow JSON</a>
+        <a class="button quiet" download href="documentation.md">Download documentation</a>
+        <a class="button quiet" download href="verification.md">Download verification notes</a></div>
+      <details class="technical" id="technical-details"><summary>Technical details</summary>
+        <h3>Project summary</h3><p>Reviewing every inquiry by hand makes it easy to miss a lead or delay a response. An n8n form captures the inquiry. A numeric IF condition routes budgets of 500 or more to Leads and lower budgets to Unqualified Leads. Each Sheets append is followed by a Gmail reply that reads the recipient directly from the intake form. The manual trigger and Edit Fields sit on a separate practice path.</p>
+        <h3>Skills demonstrated</h3><ul><li>Form input and numeric validation</li><li>Conditional branching</li><li>Google Sheets column mapping</li><li>Cross-node expressions in n8n</li><li>Gmail follow-up automation</li></ul>
+        <h3>Connection map</h3><ul id="connection-list"></ul>
+        <h3>Preserved export settings</h3><div id="export-settings"></div>
+      </details>
+    </section>
+    <footer>Different Logic <span>Capture 20261212T230404.812963Z (UTC)</span></footer>
+  </main>
+  <dialog id="canvas-dialog" aria-labelledby="canvas-title">
+    <div class="section-heading"><h2 id="canvas-title">Published workflow diagram</h2><button type="button" class="button quiet" id="close-canvas" autofocus>Close</button></div>
+    <img src="canvas.png" alt="Redacted diagram of all eight nodes in the published n8n workflow">
+    <p>Rendered from the published n8n version. Select a numbered step in the interactive diagram for details. <a href="canvas.png" target="_blank" rel="noopener">Open the full-size image (new tab)</a></p>
+  </dialog>
+  <noscript><p class="wrap">Enable JavaScript for the workflow explorer, or <a href="documentation.md">read the full documentation</a>.</p></noscript>
+  <script id="case-data" type="application/json">{"nodes": {"Node 1": {"id": "Node 1", "name": "Manual trigger", "kind": "manualTrigger", "app": "n8n", "icon": "\u25b6", "purpose": "Starts a run from the editor when an operator chooses to run it.", "version": 1, "settings": {}, "outputs": [{"target": "Node 2", "label": "main output 1", "input": 1}], "inputs": [], "group": "manual", "rank": 0}, "Node 2": {"id": "Node 2", "name": "Edit Fields", "kind": "set", "app": "n8n", "icon": "\u2261", "purpose": "Prepares or reshapes values for the nodes that receive them.", "version": 3.5, "settings": {}, "outputs": [], "inputs": [{"source": "Node 1", "label": "main output 1", "input": 1}], "group": "manual", "rank": 1}, "Node 3": {"id": "Node 3", "name": "Check the budget", "kind": "if", "app": "n8n", "icon": "\u2197", "purpose": "Routes budgets of 500 or more to the qualified path.", "version": 2.4, "settings": {"conditions": {"combinator": "and", "options": {"caseSensitive": true, "typeValidation": "strict"}}}, "outputs": [{"target": "Node 8", "label": "True", "input": 1}, {"target": "Node 5", "label": "False", "input": 1}], "inputs": [{"source": "Node 4", "label": "main output 1", "input": 1}], "group": "automation", "rank": 1}, "Node 4": {"id": "Node 4", "name": "Receive intake form", "kind": "formTrigger", "app": "n8n", "icon": "\u25a4", "purpose": "Collects a customer name, business, numeric budget, and email address.", "version": 2.7, "settings": {}, "outputs": [{"target": "Node 3", "label": "main output 1", "input": 1}], "inputs": [], "group": "automation", "rank": 0}, "Node 5": {"id": "Node 5", "name": "Append unqualified lead", "kind": "googleSheets", "app": "Google Sheets", "icon": "\u25a6", "purpose": "Adds a row to the Unqualified Leads tab.", "version": 4.7, "settings": {"operation": "append", "columns": {"mappingMode": "defineBelow"}}, "outputs": [{"target": "Node 7", "label": "main output 1", "input": 1}], "inputs": [{"source": "Node 3", "label": "False", "input": 1}], "group": "automation", "rank": 2}, "Node 6": {"id": "Node 6", "name": "Send qualified reply", "kind": "gmail", "app": "Gmail", "icon": "\u2709", "purpose": "Sends the branch-specific reply to the address from the original form.", "version": 2.2, "settings": {}, "outputs": [], "inputs": [{"source": "Node 8", "label": "main output 1", "input": 1}], "group": "automation", "rank": 3}, "Node 7": {"id": "Node 7", "name": "Send unqualified reply", "kind": "gmail", "app": "Gmail", "icon": "\u2709", "purpose": "Sends the branch-specific reply to the address from the original form.", "version": 2.2, "settings": {}, "outputs": [], "inputs": [{"source": "Node 5", "label": "main output 1", "input": 1}], "group": "automation", "rank": 3}, "Node 8": {"id": "Node 8", "name": "Append qualified lead", "kind": "googleSheets", "app": "Google Sheets", "icon": "\u25a6", "purpose": "Adds a row to the Leads tab.", "version": 4.7, "settings": {"operation": "append", "columns": {"mappingMode": "defineBelow"}}, "outputs": [{"target": "Node 6", "label": "main output 1", "input": 1}], "inputs": [{"source": "Node 3", "label": "True", "input": 1}], "group": "automation", "rank": 2}}, "starts": ["Node 4", "Node 1"], "practice": false}</script>
+  <script>"use strict";
+
+const byId = id => document.getElementById(id);
+const model = JSON.parse(byId("case-data").textContent);
+const nodes = Object.values(model.nodes);
+const groups = {
+  automation: ["Automation path", "Steps reachable from a configured automatic trigger."],
+  manual: model.practice
+    ? ["Disconnected practice path", "These practice steps are not connected to the form submission path."]
+    : ["Manual entry path", "These steps are reachable from a manual trigger and outside the automatic entry paths."],
+  other: ["Unclassified steps", "These steps are outside the recognized automatic and manual entry paths."],
+};
+
+function element(tag, text, className) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+
+function control(text, callback, variant = "quiet") {
+  const button = element("button", text, "button " + variant);
+  button.type = "button";
+  button.addEventListener("click", callback);
+  return button;
+}
+
+function valuesList(values, empty) {
+  if (!values.length) return element("p", empty);
+  const list = element("ul");
+  list.append(...values.map(value => element("li", value)));
+  return list;
+}
+
+function incoming(node) {
+  return node.inputs.map(edge => model.nodes[edge.source].name + " · " + edge.label + " → input " + edge.input);
+}
+
+function outgoing(node) {
+  return node.outputs.map(edge => edge.label + " → " + model.nodes[edge.target].name);
+}
+
+const graphButtons = new Map();
+const graph = byId("graph");
+
+function selectNode(key) {
+  const node = model.nodes[key];
+  for (const [id, button] of graphButtons) button.setAttribute("aria-pressed", String(id === key));
+  const panel = byId("node-panel");
+  const data = element("div", undefined, "data-grid");
+  const inputs = element("div");
+  inputs.append(element("h4", "Inputs"), valuesList(incoming(node), "No upstream node in this capture."));
+  const outputs = element("div");
+  outputs.append(element("h4", "Outputs"), valuesList(outgoing(node), "No downstream node in this capture."));
+  data.append(inputs, outputs);
+  panel.replaceChildren(element("p", node.id + " · " + node.app + " · v" + node.version, "sub"),
+    element("h3", node.name), element("p", node.purpose), data);
+}
+
+function drawLinks(track, canvas, laneNodes) {
+  if (!canvas.getClientRects().length) return;
+  const parent = track.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.ceil(parent.width * ratio);
+  canvas.height = Math.ceil(parent.height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const laneIds = new Set(laneNodes.map(node => node.id));
+  ctx.strokeStyle = laneNodes[0].group === "manual" ? "#88586a" : "#357769";
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.lineWidth = 2;
+  ctx.font = "600 11px Inter, sans-serif";
+  if (laneNodes[0].group === "manual") ctx.setLineDash([5, 4]);
+  for (const node of laneNodes) {
+    const source = graphButtons.get(node.id).getBoundingClientRect();
+    for (const edge of node.outputs) {
+      if (!laneIds.has(edge.target)) continue;
+      const target = graphButtons.get(edge.target).getBoundingClientRect();
+      const x1 = source.right - parent.left;
+      const x2 = target.left - parent.left - 4;
+      const y1 = source.top - parent.top + source.height / 2;
+      const y2 = target.top - parent.top + target.height / 2;
+      if (x2 <= x1) {
+        const fromX = source.left - parent.left + source.width * .7;
+        const toX = target.left - parent.left + target.width * .32;
+        const fromY = source.bottom - parent.top;
+        const toY = target.bottom - parent.top + 4;
+        const bend = Math.max(fromY, toY) + 18;
+        ctx.beginPath();
+        ctx.moveTo(fromX, fromY);
+        ctx.bezierCurveTo(fromX, bend, toX, bend, toX, toY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(toX, toY);
+        ctx.lineTo(toX - 4, toY + 5);
+        ctx.lineTo(toX + 4, toY + 5);
+        ctx.fill();
+        continue;
+      }
+      const center = (x1 + x2) / 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.bezierCurveTo(center, y1, center, y2, x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 6, y2 - 4);
+      ctx.lineTo(x2 - 6, y2 + 4);
+      ctx.fill();
+      if (edge.label === "True" || edge.label === "False") {
+        const labelY = (y1 + y2) / 2 - 19;
+        const width = ctx.measureText(edge.label).width;
+        ctx.save();
+        ctx.fillStyle = "#eff9f3";
+        ctx.fillRect(center - width / 2 - 5, labelY - 11, width + 10, 15);
+        ctx.fillStyle = "#224743";
+        ctx.textAlign = "center";
+        ctx.fillText(edge.label, center, labelY);
+        ctx.restore();
+      }
+    }
+  }
+}
+
+function addLane(group, laneNodes) {
+  const section = element(group === "manual" ? "details" : "section", undefined, "lane " + group);
+  const diagram = element("div", undefined, "diagram");
+  const track = element("div", undefined, "track");
+  const canvas = element("canvas", undefined, "links");
+  canvas.setAttribute("aria-hidden", "true");
+  track.append(canvas);
+  const ranks = new Map();
+  for (const node of laneNodes) {
+    if (!ranks.has(node.rank)) ranks.set(node.rank, []);
+    ranks.get(node.rank).push(node);
+  }
+  for (const rank of [...ranks.keys()].sort((a, b) => a - b)) {
+    const column = element("div", undefined, "column");
+    for (const node of ranks.get(rank)) {
+      const button = element("button", undefined, "node");
+      button.type = "button";
+      button.setAttribute("aria-label", node.name + " (" + node.id + ")");
+      button.setAttribute("aria-controls", "node-panel");
+      const icon = element("span", node.icon, "icon " + node.kind);
+      icon.setAttribute("aria-hidden", "true");
+      const text = element("span");
+      text.append(element("strong", node.name), element("small", node.app + " · " + node.id));
+      if (node.inputs.length) text.append(element("small", incoming(node).join(", "), "mobile-edge"));
+      button.append(icon, text);
+      button.addEventListener("click", () => selectNode(node.id));
+      graphButtons.set(node.id, button);
+      column.append(button);
+    }
+    track.append(column);
+  }
+  diagram.append(track);
+  const [title, subtitle] = groups[group];
+  section.append(element(group === "manual" ? "summary" : "h3", title), element("p", subtitle), diagram);
+  graph.append(section);
+  const redraw = () => drawLinks(track, canvas, laneNodes);
+  new ResizeObserver(redraw).observe(track);
+  document.fonts.ready.then(redraw);
+  if (group === "manual") section.addEventListener("toggle", redraw);
+}
+
+for (const group of Object.keys(groups)) {
+  const laneNodes = nodes.filter(node => node.group === group);
+  if (laneNodes.length) addLane(group, laneNodes);
+}
+for (const node of nodes) {
+  if (Object.keys(node.settings).length) {
+    const settings = element("details");
+    settings.append(element("summary", node.name), element("pre", JSON.stringify(node.settings, null, 2)));
+    byId("export-settings").append(settings);
+  }
+  for (const edge of node.outputs) {
+    byId("connection-list").append(element("li", node.name + " · " + edge.label + " → " + model.nodes[edge.target].name));
+  }
+}
+if (!byId("export-settings").children.length) {
+  byId("export-settings").append(element("p", "The capture contains no allowlisted settings."));
+}
+if (!byId("connection-list").children.length) byId("connection-list").append(element("li", "No connections in this capture."));
+selectNode(model.starts[0]);
+
+let history = [model.starts[0]];
+const startButtons = new Map();
+
+function renderWalk(focus = false) {
+  const node = model.nodes[history.at(-1)];
+  const current = element("h3", node.name);
+  current.tabIndex = -1;
+  const step = byId("walk-step");
+  step.replaceChildren(element("p", "Step " + history.length + " · " + node.app, "category"),
+    current, element("p", node.purpose));
+  const outputs = byId("walk-outputs");
+  outputs.replaceChildren();
+  if (!node.outputs.length) {
+    step.append(element("p", "End of this path in the captured workflow."));
+  } else {
+    for (const edge of node.outputs) {
+      outputs.append(control(edge.label + " → " + model.nodes[edge.target].name, () => {
+        history.push(edge.target);
+        renderWalk(true);
+      }, "primary"));
+    }
+  }
+  byId("walk-back").disabled = history.length === 1;
+  byId("walk-reset").disabled = history.length === 1;
+  for (const [key, button] of startButtons) button.setAttribute("aria-pressed", String(key === history[0]));
+  if (focus) current.focus({preventScroll: true});
+}
+
+for (const key of model.starts) {
+  const button = control(model.nodes[key].name, () => {
+    history = [key];
+    renderWalk(true);
+  });
+  startButtons.set(key, button);
+  byId("walk-starts").append(button);
+}
+byId("walk-back").addEventListener("click", () => {
+  if (history.length > 1) history.pop();
+  renderWalk(true);
+});
+byId("walk-reset").addEventListener("click", () => {
+  history = [history[0]];
+  renderWalk(true);
+});
+renderWalk();
+
+const dialog = byId("canvas-dialog");
+const showCanvas = byId("open-canvas");
+showCanvas.addEventListener("click", () => dialog.showModal());
+byId("close-canvas").addEventListener("click", () => dialog.close());
+dialog.addEventListener("close", () => showCanvas.focus());
+
+</script>
+</body>
+</html>

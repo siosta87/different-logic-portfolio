@@ -1,0 +1,183 @@
+{
+  "name": "DL-001 Customer Intake Automation",
+  "active": false,
+  "nodes": [
+    {
+      "id": "5f9719c7-6f13-49d9-9b88-356b9bc1d3c5",
+      "name": "Node 1",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a1f00ebe-2c37-4ab0-8928-81190f088407",
+      "name": "Node 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "fd5f0bc5-81ac-4649-a1c2-56ebb4c10454",
+      "name": "Node 3",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          }
+        }
+      }
+    },
+    {
+      "id": "3610e750-f491-4b14-a9c4-5293ede68111",
+      "name": "Node 4",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        432,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "38451a9c-d1bd-48ec-8e36-f95838bf85af",
+      "name": "Node 5",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        144
+      ],
+      "parameters": {
+        "operation": "append",
+        "columns": {
+          "mappingMode": "defineBelow"
+        }
+      }
+    },
+    {
+      "id": "354d2a02-2543-40fd-8e68-9872a1adabc0",
+      "name": "Node 6",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -32
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a7025efd-7faa-4ba2-9506-83336b7183a9",
+      "name": "Node 7",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        144
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "58373184-6013-4665-be83-19a0cb266634",
+      "name": "Node 8",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -64
+      ],
+      "parameters": {
+        "operation": "append",
+        "columns": {
+          "mappingMode": "defineBelow"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Node 1": {
+      "main": [
+        [
+          {
+            "node": "Node 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 2": {
+      "main": [
+        []
+      ]
+    },
+    "Node 3": {
+      "main": [
+        [
+          {
+            "node": "Node 8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Node 5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 4": {
+      "main": [
+        [
+          {
+            "node": "Node 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 5": {
+      "main": [
+        [
+          {
+            "node": "Node 7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 8": {
+      "main": [
+        [
+          {
+            "node": "Node 6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "pinData": {}
+}
